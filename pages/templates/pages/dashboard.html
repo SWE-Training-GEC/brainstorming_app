@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Brainstorming App</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; background: #fafafa; }
+        .form-box { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        input[type="text"] { width: 70%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px 20px; font-size: 16px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .topic-card { background: #fff; padding: 20px; margin-bottom: 20px; border-radius: 8px; border-left: 5px solid #28a745; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .idea-text { white-space: pre-line; background: #f8f9fa; padding: 15px; border-radius: 4px; border: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+    <h1>🧠 Central AI Brainstorming Engine</h1>
+    <hr>
+
+    <div class="form-box">
+        <h3>💡 Spark a new Session (Generates 15 AI Responses)</h3>
+        <form method="POST" action="">
+            {% csrf_token %}
+            <input type="text" name="topic_title" placeholder="Ex: Micro-saas for chefs, futuristic shoe design..." required>
+            <button type="submit">Ask AI</button>
+        </form>
+    </div>
+
+    {% for topic in topics %}
+        <div class="topic-card">
+            <h2>🎯 Topic: {{ topic.title }}</h2>
+            <small>Generated on: {{ topic.created_at|date:"M d, Y H:i" }}</small>
+            <h3>15 Brainstorming Results:</h3>
+            {% for idea in topic.ideas.all %}
+                <div class="idea-text">{{ idea.text }}</div>
+            {% empty %}
+                <p>Thinking...</p>
+            {% endfor %}
+        </div>
+    {% empty %}
+        <p>No brainstorms yet. Enter a topic above to test it out!</p>
+    {% endfor %}
+
+</body>
+</html>
