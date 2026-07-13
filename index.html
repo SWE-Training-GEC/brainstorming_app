@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tinder — catch the idea before it goes out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0B0E14;
+    --panel: #12161F;
+    --card: #171B26;
+    --border: #262B38;
+    --text: #ECE9E4;
+    --text-dim: #9AA1AE;
+    --spark: #F2B441;
+    --spark-dim: #6b5a2c;
+    --violet: #8D85D9;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    height: 100%;
+    overflow-x: hidden;
+  }
+
+  #field{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .wrap{
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    padding: 28px 40px;
+  }
+
+  .mark{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+  .mark::before{
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--spark);
+    box-shadow: 0 0 8px 2px var(--spark);
+    display:inline-block;
+  }
+
+  nav a{
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 13px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.04em;
+    margin-left: 28px;
+    transition: color .2s ease;
+  }
+  nav a:hover, nav a:focus-visible{ color: var(--text); }
+
+  main{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px 80px;
+    text-align: center;
+  }
+
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--spark);
+    margin: 0 0 22px;
+    opacity: 0;
+    animation: rise .7s ease forwards;
+  }
+
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(2.4rem, 6vw, 4.4rem);
+    line-height: 1.05;
+    margin: 0 0 20px;
+    max-width: 16ch;
+    opacity: 0;
+    animation: rise .8s ease .08s forwards;
+  }
+  h1 em{
+    font-style: italic;
+    font-weight: 600;
+    color: var(--spark);
+  }
+
+  .sub{
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    max-width: 42ch;
+    line-height: 1.6;
+    margin: 0 0 48px;
+    opacity: 0;
+    animation: rise .8s ease .16s forwards;
+  }
+
+  @keyframes rise{
+    from{ opacity: 0; transform: translateY(14px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .card{
+    position: relative;
+    width: min(560px, 90vw);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    opacity: 0;
+    animation: rise .8s ease .26s forwards;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,.6);
+  }
+
+  /* torn-corner notch, like an index card clipped at the corner */
+  .card::before{
+    content: "";
+    position: absolute;
+    top: -1px; right: -1px;
+    width: 34px; height: 34px;
+    background: var(--bg);
+    border-left: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    border-bottom-left-radius: 14px;
+    clip-path: polygon(100% 0, 0 0, 100% 100%);
+  }
+
+  .spark-icon{
+    position: absolute;
+    top: 9px; right: 9px;
+    width: 16px; height: 16px;
+    z-index: 2;
+    color: var(--text-dim);
+    transition: color .3s ease, filter .3s ease;
+  }
+  .card:focus-within .spark-icon{
+    color: var(--spark);
+    filter: drop-shadow(0 0 6px var(--spark));
+  }
+
+  .card-inner{
+    background: var(--panel);
+    border-radius: 11px;
+    padding: 22px 22px 16px;
+    text-align: left;
+  }
+
+  textarea{
+    width: 100%;
+    min-height: 108px;
+    resize: vertical;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    padding: 0;
+  }
+  textarea::placeholder{ color: #565d6b; }
+
+  .card-foot{
+    display:flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .hint{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+
+  button{
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #14161C;
+    background: var(--spark);
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+  }
+  button:hover{ background: #f6c563; box-shadow: 0 6px 18px -6px rgba(242,180,65,.5); }
+  button:active{ transform: translateY(1px) scale(.99); }
+  button:focus-visible, textarea:focus-visible, a:focus-visible{
+    outline: 2px solid var(--spark);
+    outline-offset: 2px;
+  }
+
+  .status{
+    margin-top: 18px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    min-height: 18px;
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .status.show{ opacity: 1; }
+  .status.err{ color: var(--violet); }
+
+  footer{
+    text-align:center;
+    padding: 22px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .05em;
+    color: #4b515e;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="field"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="mark">TINDER</div>
+    <nav>
+      <a href="#">how it works</a>
+      <a href="#">your ideas</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="eyebrow">brainstorming, unfiltered</p>
+    <h1>Every idea starts<br>as a <em>struck match.</em></h1>
+    <p class="sub">Get it down before it goes out. One box, no folders, no judgment — just the next thought, and the one after that.</p>
+
+    <form class="card" id="ideaForm">
+      <svg class="spark-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C12 2 8 7 8 11a4 4 0 0 0 8 0c0-1.2-.6-2.4-1.3-3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 22c-3.3 0-5-2-5-4.5C7 15 9 13 12 10c3 3 5 5 5 7.5 0 2.5-1.7 4.5-5 4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="card-inner">
+        <textarea id="ideaInput" placeholder="What's sparking right now?" autofocus></textarea>
+        <div class="card-foot">
+          <span class="hint">⌘ + Enter to capture</span>
+          <button type="submit">Capture idea →</button>
+        </div>
+      </div>
+    </form>
+    <p class="status" id="status"></p>
+  </main>
+
+  <footer>tinder — a place for ideas that aren't ready yet</footer>
+</div>
+
+<script>
+  // Ambient constellation field
+  const canvas = document.getElementById('field');
+  const ctx = canvas.getContext('2d');
+  let w, h, dots;
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    const count = Math.min(70, Math.floor((w*h)/22000));
+    dots = Array.from({length: count}, () => ({
+      x: Math.random()*w,
+      y: Math.random()*h,
+      vx: (Math.random()-0.5)*0.12,
+      vy: (Math.random()-0.5)*0.12,
+      r: Math.random()*1.4 + 0.6
+    }));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const mouse = { x: -9999, y: -9999 };
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+    for(const d of dots){
+      if(!prefersReduced){
+        d.x += d.vx; d.y += d.vy;
+        if(d.x < 0 || d.x > w) d.vx *= -1;
+        if(d.y < 0 || d.y > h) d.vy *= -1;
+      }
+      const dm = Math.hypot(d.x-mouse.x, d.y-mouse.y);
+      const near = dm < 160;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI*2);
+      ctx.fillStyle = near ? 'rgba(242,180,65,0.85)' : 'rgba(154,161,174,0.35)';
+      ctx.fill();
+    }
+    for(let i=0;i<dots.length;i++){
+      for(let j=i+1;j<dots.length;j++){
+        const a = dots[i], b = dots[j];
+        const dist = Math.hypot(a.x-b.x, a.y-b.y);
+        if(dist < 110){
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(141,133,217,${0.12 * (1 - dist/110)})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+      const dm = Math.hypot(dots[i].x-mouse.x, dots[i].y-mouse.y);
+      if(dm < 160){
+        ctx.beginPath();
+        ctx.moveTo(dots[i].x, dots[i].y);
+        ctx.lineTo(mouse.x, mouse.y);
+        ctx.strokeStyle = `rgba(242,180,65,${0.25 * (1 - dm/160)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  // Form handling — no backend yet, so we handle the 404 gracefully
+  const form = document.getElementById('ideaForm');
+  const input = document.getElementById('ideaInput');
+  const status = document.getElementById('status');
+
+  async function capture(){
+    const text = input.value.trim();
+    if(!text){
+      status.textContent = 'Nothing to catch yet — type something first.';
+      status.classList.remove('err');
+      status.classList.add('show');
+      return;
+    }
+    status.textContent = 'Sending it off…';
+    status.classList.remove('err');
+    status.classList.add('show');
+    try{
+      const res = await fetch('/api/ideas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idea: text })
+      });
+      if(!res.ok){ throw new Error(res.status); }
+      status.textContent = 'Saved.';
+      input.value = '';
+    }catch(err){
+      status.textContent = 'No server yet (404) — your idea is safe in this tab, just not saved anywhere permanent.';
+      status.classList.add('err');
+    }
+  }
+
+  form.addEventListener('submit', e => { e.preventDefault(); capture(); });
+  input.addEventListener('keydown', e => {
+    if((e.metaKey || e.ctrlKey) && e.key === 'Enter'){ capture(); }
+  });
+</script>
+
+</body>
+</html>
